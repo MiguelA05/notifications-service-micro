@@ -2,6 +2,12 @@
 
 Microservicio desarrollado en Python con FastAPI que actúa como servicio de "Delivery" para el envío de notificaciones a través de múltiples canales (Email, SMS, WhatsApp, Push). Consume mensajes de RabbitMQ y realiza el envío real a los proveedores externos.
 
+## Seguir una entrega
+
+Con RabbitMQ, la base de datos y un proveedor de prueba configurados, crea una notificación mediante `POST /v1/notifications` y conserva su identificador. Sigue la entrega desde la recepción del evento hasta el proveedor. Para estudiar los fallos, usa un destinatario de pruebas y un proveedor controlado; revisa el contador de intentos y la cola de mensajes fallidos al agotar los reintentos. Así puedes distinguir un fallo de publicación de uno de entrega.
+
+Consulta la [configuración de ejemplo](.env.example), el [código de mensajería](app/messaging.py) y las [pruebas](tests).
+
 ## Descripción General
 
 Microservicio de "Delivery" de notificaciones que recibe eventos por RabbitMQ y envía por Email/SMS/WhatsApp/Push. Pensado para convivir con un Orquestador de Notificaciones y con los Microservicios de Dominio. Infraestructura lista para producción mínima: Docker Compose, PostgreSQL, RabbitMQ, autenticación JWT, reintentos y DLQ, y un Scheduler para envíos programados.
@@ -180,18 +186,7 @@ DEFAULT_CHANNEL=email
 
 ### Quickstart
 
-1. Configurar archivo `.env` con las variables necesarias
-2. Levantar stack con Docker Compose:
-```bash
-docker compose build --no-cache
-docker compose up -d
-```
-
-3. Verificar estado:
-```bash
-curl http://localhost:8080/health
-docker ps
-```
+Configura las variables de [.env.example](.env.example) y una instancia de PostgreSQL y RabbitMQ accesibles para ambos procesos. En un entorno virtual, instala `python -m pip install -r requirements.txt`. Arranca la API con `python -m uvicorn app.main:app --port 8080` y el consumidor en otra terminal con `python -m app.worker`, usando la misma configuración. Comprueba la API con `curl http://localhost:8080/health`. El repositorio incluye Dockerfile; el despliegue con Compose necesita un manifiesto externo.
 
 ### Envío Simple
 
